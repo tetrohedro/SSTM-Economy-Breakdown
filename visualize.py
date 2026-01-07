@@ -416,8 +416,8 @@ def create_population_growth():
 • 前 {mid_id//1000}K: {early_rate:,.0f}/年
 • 后 {mid_id//1000}K: {late_rate:,.0f}/年"""
 
-                ax.text(0.98, 0.02, phase_text, transform=ax.transAxes, fontsize=10,
-                        verticalalignment='bottom', ha='right',
+                ax.text(0.02, 0.45, phase_text, transform=ax.transAxes, fontsize=10,
+                        verticalalignment='bottom', ha='left',
                         bbox=dict(boxstyle='round,pad=0.5', facecolor='#fef3c7',
                                   edgecolor='#f59e0b', alpha=0.95))
 
