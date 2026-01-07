@@ -1,0 +1,253 @@
+{
+  "metadata": {
+    "total_users": 500,
+    "collected_at": "2026-01-05T22:58:27.416024"
+  },
+  "field_stats": {
+    "jiecao": {
+      "name": "节操 (Jiecao - Main Currency)",
+      "count": 500,
+      "non_zero_count": 262,
+      "non_zero_pct": 52.400000000000006,
+      "sum": 356719.0,
+      "mean": 713.438,
+      "median": 13.0,
+      "std_dev": 2608.5512230568143,
+      "min": -98.0,
+      "max": 25369.5,
+      "percentile_25": 0.0,
+      "percentile_50": 13.0,
+      "percentile_75": 150.0,
+      "percentile_90": 1625.768000000004,
+      "percentile_95": 3227.6749999999856,
+      "percentile_99": 15589.76619999999,
+      "gini": 0.9076794049097465
+    },
+    "content_count": {
+      "name": "内容数 (Content Count)",
+      "count": 500,
+      "non_zero_count": 131,
+      "non_zero_pct": 26.200000000000003,
+      "sum": 5597.0,
+      "mean": 11.194,
+      "median": 0.0,
+      "std_dev": 47.81698823639983,
+      "min": 0.0,
+      "max": 718.0,
+      "percentile_25": 0.0,
+      "percentile_50": 0.0,
+      "percentile_75": 1.0,
+      "percentile_90": 27.100000000000023,
+      "percentile_95": 74.29999999999973,
+      "percentile_99": 133.04999999999995,
+      "gini": 0.9201232803287476
+    },
+    "fuyuan": {
+      "name": "福缘 (Fuyuan - Fortune)",
+      "count": 500,
+      "non_zero_count": 3,
+      "non_zero_pct": 0.6,
+      "sum": 102.0,
+      "mean": 0.204,
+      "median": 0.0,
+      "std_dev": 4.467928379014149,
+      "min": 0.0,
+      "max": 100.0,
+      "percentile_25": 0.0,
+      "percentile_50": 0.0,
+      "percentile_75": 0.0,
+      "percentile_90": 0.0,
+      "percentile_95": 0.0,
+      "percentile_99": 0.0,
+      "gini": 0.9978823529411764
+    },
+    "feathers": {
+      "name": "羽毛 (Feathers)",
+      "count": 500,
+      "non_zero_count": 10,
+      "non_zero_pct": 2.0,
+      "sum": 41.0,
+      "mean": 0.082,
+      "median": 0.0,
+      "std_dev": 0.7316255873054196,
+      "min": 0.0,
+      "max": 11.0,
+      "percentile_25": 0.0,
+      "percentile_50": 0.0,
+      "percentile_75": 0.0,
+      "percentile_90": 0.0,
+      "percentile_95": 0.0,
+      "percentile_99": 3.0,
+      "gini": 0.9881463414634146
+    },
+    "jiecao_bank": {
+      "name": "节操值 (Jiecao Bank)",
+      "count": 500,
+      "non_zero_count": 4,
+      "non_zero_pct": 0.8,
+      "sum": 67485.0,
+      "mean": 134.97,
+      "median": 0.0,
+      "std_dev": 2205.637839596519,
+      "min": 0.0,
+      "max": 44578.3,
+      "percentile_25": 0.0,
+      "percentile_50": 0.0,
+      "percentile_75": 0.0,
+      "percentile_90": 0.0,
+      "percentile_95": 0.0,
+      "percentile_99": 0.0,
+      "gini": 0.9965052263465954
+    },
+    "days_won": {
+      "name": "赢得天数 (Days Won)",
+      "count": 500,
+      "non_zero_count": 2,
+      "non_zero_pct": 0.4,
+      "sum": 2.0,
+      "mean": 0.004,
+      "median": 0.0,
+      "std_dev": 0.063118935352238,
+      "min": 0.0,
+      "max": 1.0,
+      "percentile_25": 0.0,
+      "percentile_50": 0.0,
+      "percentile_75": 0.0,
+      "percentile_90": 0.0,
+      "percentile_95": 0.0,
+      "percentile_99": 0.0,
+      "gini": 0.996
+    }
+  },
+  "wealth_concentration": {
+    "top_1_user_pct": 7.111900403398754,
+    "top_1_pct_share": 29.151772123155762,
+    "top_5_pct_share": 69.47050199176384,
+    "top_10_pct_share": 86.5697285538477,
+    "top_20_pct_share": 96.72707088772955,
+    "bottom_50_pct_share": -0.05130088388899946
+  },
+  "user_segments": {
+    "total_users": 500,
+    "with_jiecao_positive": 262,
+    "with_jiecao_zero": 230,
+    "with_jiecao_negative": 8,
+    "with_content": 131,
+    "jiecao_segments": {
+      "negative": 8,
+      "zero": 230,
+      "low_1_100": 127,
+      "medium_101_1000": 77,
+      "high_1001_10000": 50,
+      "whale_10000_plus": 8
+    }
+  },
+  "top_users": {
+    "by_jiecao": [
+      {
+        "rank": 1,
+        "username": "XX生",
+        "user_id": 15149,
+        "value": 25369.5
+      },
+      {
+        "rank": 2,
+        "username": "rx84gdm",
+        "user_id": 19925,
+        "value": 22189.4
+      },
+      {
+        "rank": 3,
+        "username": "rtfkill",
+        "user_id": 88737,
+        "value": 22128.54
+      },
+      {
+        "rank": 4,
+        "username": "熊飛飛",
+        "user_id": 45695,
+        "value": 17585.47
+      },
+      {
+        "rank": 5,
+        "username": "sa221sa221",
+        "user_id": 6401,
+        "value": 16717.0
+      }
+    ],
+    "by_content": [
+      {
+        "rank": 1,
+        "username": "shootgun7",
+        "user_id": 9683,
+        "value": 718
+      },
+      {
+        "rank": 2,
+        "username": "真红眼x龙",
+        "user_id": 38097,
+        "value": 563
+      },
+      {
+        "rank": 3,
+        "username": "ss74",
+        "user_id": 48218,
+        "value": 178
+      },
+      {
+        "rank": 4,
+        "username": "gzsbtao",
+        "user_id": 114025,
+        "value": 162
+      },
+      {
+        "rank": 5,
+        "username": "taotie0",
+        "user_id": 385836,
+        "value": 138
+      }
+    ]
+  },
+  "negative_jiecao_users": [
+    {
+      "username": "乱世无双",
+      "user_id": 261784,
+      "jiecao": -94.5
+    },
+    {
+      "username": "_染樱",
+      "user_id": 254152,
+      "jiecao": -3.0
+    },
+    {
+      "username": "黄金先下次",
+      "user_id": 306257,
+      "jiecao": -8.0
+    },
+    {
+      "username": "阿卡哈",
+      "user_id": 390993,
+      "jiecao": -10.0
+    },
+    {
+      "username": "okirakusan",
+      "user_id": 157964,
+      "jiecao": -10.0
+    },
+    {
+      "username": "LinG丶",
+      "user_id": 191912,
+      "jiecao": -98.0
+    },
+    {
+      "username": "XiaoAncient",
+      "user_id": 326904,
+      "jiecao": -38.0
+    },
+    {
+      "username": "软绵冕",
+      "user_id": 324086,
+      "jiecao": -8.0
+    }
+  ]
+}
