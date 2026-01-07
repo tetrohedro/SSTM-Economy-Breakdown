@@ -455,10 +455,368 @@ def create_population_growth():
     plt.close()
 
 
+def create_content_lorenz_curve():
+    """
+    Create Lorenz Curve for content distribution (posting activity inequality).
+    """
+    fig, ax = plt.subplots(figsize=(10, 10))
+
+    # Calculate Lorenz curve for content
+    sorted_content = np.sort(content_count)
+    n = len(content_count)
+
+    cumsum = np.cumsum(sorted_content)
+    lorenz_y = np.concatenate([[0], cumsum / cumsum[-1]]) if cumsum[-1] > 0 else np.zeros(n + 1)
+    lorenz_x = np.linspace(0, 1, n + 1)
+
+    # Perfect equality line
+    ax.plot([0, 1], [0, 1], 'k--', linewidth=2, label='完全平等线', alpha=0.7)
+
+    # Fill area between perfect equality and Lorenz curve
+    ax.fill_between(lorenz_x, lorenz_x, lorenz_y, alpha=0.3, color=COLORS['secondary'],
+                    label='不平等差距')
+
+    # Lorenz curve
+    ax.plot(lorenz_x, lorenz_y, color=COLORS['accent'], linewidth=3,
+            label='内容贡献（帖子数）')
+
+    # Calculate Gini
+    gini = calculate_gini(content_count)
+
+    # Add reference lines for key percentiles
+    # Top 10% marker
+    ax.axvline(x=0.9, color=COLORS['gray'], linestyle=':', alpha=0.5)
+    ax.axhline(y=lorenz_y[int(0.9*n)], color=COLORS['gray'], linestyle=':', alpha=0.5)
+
+    # Annotations
+    top_10_share = (1 - lorenz_y[int(0.9*n)]) * 100
+    ax.annotate(f'前10%用户\n贡献{top_10_share:.1f}%内容',
+                xy=(0.92, lorenz_y[int(0.9*n)] + (1 - lorenz_y[int(0.9*n)])/2),
+                fontsize=11, ha='left', fontweight='bold',
+                bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor=COLORS['gray'], alpha=0.9))
+
+    # Bottom 50% marker
+    bottom_50_share = lorenz_y[int(0.5*n)] * 100
+    ax.annotate(f'后50%用户\n仅贡献{bottom_50_share:.1f}%',
+                xy=(0.5, lorenz_y[int(0.5*n)]),
+                xytext=(0.25, 0.35),
+                fontsize=11, ha='center', fontweight='bold',
+                arrowprops=dict(arrowstyle='->', color=COLORS['gray']),
+                bbox=dict(boxstyle='round,pad=0.3', facecolor='white', edgecolor=COLORS['gray'], alpha=0.9))
+
+    # Gini coefficient box
+    gini_text = f'基尼系数: {gini:.3f}'
+    ax.text(0.05, 0.95, gini_text, transform=ax.transAxes, fontsize=14,
+            fontweight='bold', verticalalignment='top',
+            bbox=dict(boxstyle='round,pad=0.5', facecolor=COLORS['light_blue'],
+                      edgecolor=COLORS['accent'], alpha=0.9))
+
+    # Activity statistics
+    active_users = np.sum(content_count > 0)
+    active_pct = active_users / len(users) * 100
+    lurkers = len(users) - active_users
+    lurker_pct = lurkers / len(users) * 100
+
+    stats_text = f"""活跃度统计:
+• 有发帖: {active_users}人 ({active_pct:.1f}%)
+• 零发帖: {lurkers}人 ({lurker_pct:.1f}%)
+• 内容总数: {content_count.sum():.0f}帖"""
+
+    ax.text(0.05, 0.78, stats_text, transform=ax.transAxes, fontsize=10,
+            verticalalignment='top',
+            bbox=dict(boxstyle='round,pad=0.5', facecolor='#fff8e7',
+                      edgecolor='#fbbf24', alpha=0.9))
+
+    # Labels and title
+    ax.set_xlabel('用户累计占比（从最少到最多）', fontsize=12, fontweight='bold')
+    ax.set_ylabel('内容累计占比（帖子数）', fontsize=12, fontweight='bold')
+    ax.set_title('论坛里的「1%」活跃用户\n内容创作极度不均：少数人贡献大部分内容',
+                 fontsize=18, fontweight='bold', pad=20)
+
+    # Legend
+    ax.legend(loc='lower right', fontsize=11, framealpha=0.9)
+
+    # Set limits
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.set_aspect('equal')
+
+    # Format axes as percentages
+    ax.xaxis.set_major_formatter(ticker.PercentFormatter(1.0))
+    ax.yaxis.set_major_formatter(ticker.PercentFormatter(1.0))
+
+    # Source annotation
+    fig.text(0.99, 0.01, f'数据来源: sstm.moe 随机抽样 {len(users)} 名用户',
+             ha='right', fontsize=9, color=COLORS['gray'], style='italic')
+
+    plt.tight_layout()
+    plt.savefig('content_lorenz_curve.png', dpi=150, bbox_inches='tight', facecolor='#f8f9fa')
+    plt.savefig('content_lorenz_curve.jpg', dpi=150, bbox_inches='tight', facecolor='#f8f9fa')
+    plt.savefig('content_lorenz_curve.pdf', bbox_inches='tight', facecolor='#f8f9fa')
+    print("Saved: content_lorenz_curve.png, content_lorenz_curve.jpg, content_lorenz_curve.pdf")
+    plt.close()
+
+
+def create_content_distribution():
+    """
+    Create content distribution histogram showing posting activity patterns.
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(16, 7))
+
+    # Filter positive values for log scale
+    positive_content = content_count[content_count > 0]
+
+    # Left plot: Log-scale histogram
+    ax1 = axes[0]
+
+    if len(positive_content) > 0:
+        # Create log-spaced bins
+        log_bins = np.logspace(np.log10(0.1), np.log10(positive_content.max() + 1), 25)
+
+        counts, bins, patches = ax1.hist(positive_content, bins=log_bins,
+                                          color=COLORS['accent'], alpha=0.7,
+                                          edgecolor='white', linewidth=0.5)
+
+        # Color gradient based on bin value
+        for i, (count, patch) in enumerate(zip(counts, patches)):
+            intensity = i / len(patches)
+            patch.set_facecolor(plt.cm.Greens(0.3 + intensity * 0.6))
+
+        ax1.set_xscale('log')
+        ax1.set_xlabel('内容数（对数坐标）', fontsize=12, fontweight='bold')
+        ax1.set_ylabel('用户数量', fontsize=12, fontweight='bold')
+        ax1.set_title('内容分布：幂律分布\n（内容数 > 0 的用户）',
+                      fontsize=14, fontweight='bold')
+
+        # Add median and mean lines
+        median_val = np.median(positive_content)
+        mean_val = np.mean(positive_content)
+
+        ax1.axvline(median_val, color=COLORS['primary'], linestyle='-', linewidth=2,
+                    label=f'中位数: {median_val:,.0f}')
+        ax1.axvline(mean_val, color=COLORS['secondary'], linestyle='--', linewidth=2,
+                    label=f'平均值: {mean_val:,.0f}')
+
+        ax1.legend(loc='upper right', fontsize=10)
+
+        # Add annotation about skewness
+        skew_ratio = mean_val / median_val if median_val > 0 else 0
+        ax1.text(0.02, 0.98, f'平均值/中位数 = {skew_ratio:.1f}x\n（越高表示越不均匀）',
+                 transform=ax1.transAxes, fontsize=10, verticalalignment='top',
+                 bbox=dict(boxstyle='round,pad=0.3', facecolor='white', alpha=0.9))
+
+    # Right plot: Stacked bar showing user segments by activity
+    ax2 = axes[1]
+
+    # Categorize users by posting activity
+    zero_content = np.sum(content_count == 0)
+    low_content = np.sum((content_count > 0) & (content_count <= 5))
+    mid_content = np.sum((content_count > 5) & (content_count <= 20))
+    high_content = np.sum((content_count > 20) & (content_count <= 100))
+    very_high_content = np.sum(content_count > 100)
+
+    categories = ['潜水\n(0帖)', '低活跃\n(1-5)', '中活跃\n(6-20)',
+                  '高活跃\n(21-100)', '超活跃\n(100+)']
+    values = [zero_content, low_content, mid_content, high_content, very_high_content]
+    colors = ['#9ca3af', '#86efac', '#4ade80', '#22c55e', '#15803d']
+
+    bars = ax2.bar(categories, values, color=colors, edgecolor='white', linewidth=1.5)
+
+    # Add value labels on bars
+    for bar, val in zip(bars, values):
+        height = bar.get_height()
+        pct = val / len(users) * 100
+        ax2.annotate(f'{val}\n({pct:.1f}%)',
+                     xy=(bar.get_x() + bar.get_width() / 2, height),
+                     xytext=(0, 3), textcoords="offset points",
+                     ha='center', va='bottom', fontsize=10, fontweight='bold')
+
+    ax2.set_ylabel('用户数量', fontsize=12, fontweight='bold')
+    ax2.set_title('用户活跃度分层\n「潜水党占绝大多数」',
+                  fontsize=14, fontweight='bold')
+    ax2.set_ylim(0, max(values) * 1.2)
+
+    # Add insight box
+    total_content = content_count.sum()
+    top_contributors = content_count[content_count > 100]
+    top_content = top_contributors.sum()
+    top_pct = top_content / total_content * 100 if total_content > 0 else 0
+
+    insight_text = f"""核心发现:
+{very_high_content} 名超活跃用户 ({very_high_content/len(users)*100:.1f}%)
+贡献 {top_pct:.1f}% 的总内容"""
+
+    ax2.text(0.98, 0.98, insight_text, transform=ax2.transAxes, fontsize=11,
+             verticalalignment='top', ha='right',
+             bbox=dict(boxstyle='round,pad=0.5', facecolor='#d1fae5',
+                       edgecolor='#10b981', alpha=0.95))
+
+    # Main title
+    fig.suptitle('论坛内容分布分析（sstm.moe）',
+                 fontsize=18, fontweight='bold', y=1.02)
+
+    # Source annotation
+    fig.text(0.99, 0.01, f'数据来源: 随机抽样 {len(users)} 名用户 | 采集时间: {data["collected_at"][:10]}',
+             ha='right', fontsize=9, color=COLORS['gray'], style='italic')
+
+    plt.tight_layout()
+    plt.savefig('content_distribution.png', dpi=150, bbox_inches='tight', facecolor='#f8f9fa')
+    plt.savefig('content_distribution.jpg', dpi=150, bbox_inches='tight', facecolor='#f8f9fa')
+    plt.savefig('content_distribution.pdf', bbox_inches='tight', facecolor='#f8f9fa')
+    print("Saved: content_distribution.png, content_distribution.jpg, content_distribution.pdf")
+    plt.close()
+
+
+def create_active_users_wealth_analysis():
+    """
+    Create wealth analysis specifically for active users (content_count > 0).
+    Includes Lorenz curve and distribution comparison.
+    """
+    # Filter active users
+    active_mask = content_count > 0
+    active_jiecao = jiecao[active_mask]
+    active_content = content_count[active_mask]
+
+    if len(active_jiecao) == 0:
+        print("No active users found!")
+        return
+
+    fig, axes = plt.subplots(1, 2, figsize=(16, 8))
+
+    # Left plot: Lorenz curves comparison
+    ax1 = axes[0]
+
+    # Lorenz for all users
+    sorted_all = np.sort(jiecao)
+    n_all = len(jiecao)
+    min_val = sorted_all.min()
+    if min_val < 0:
+        shifted_all = sorted_all - min_val
+    else:
+        shifted_all = sorted_all
+    cumsum_all = np.cumsum(shifted_all)
+    lorenz_all_y = np.concatenate([[0], cumsum_all / cumsum_all[-1]]) if cumsum_all[-1] > 0 else np.zeros(n_all + 1)
+    lorenz_all_x = np.linspace(0, 1, n_all + 1)
+
+    # Lorenz for active users
+    sorted_active = np.sort(active_jiecao)
+    n_active = len(active_jiecao)
+    min_val_active = sorted_active.min()
+    if min_val_active < 0:
+        shifted_active = sorted_active - min_val_active
+    else:
+        shifted_active = sorted_active
+    cumsum_active = np.cumsum(shifted_active)
+    lorenz_active_y = np.concatenate([[0], cumsum_active / cumsum_active[-1]]) if cumsum_active[-1] > 0 else np.zeros(n_active + 1)
+    lorenz_active_x = np.linspace(0, 1, n_active + 1)
+
+    # Perfect equality
+    ax1.plot([0, 1], [0, 1], 'k--', linewidth=2, label='完全平等线', alpha=0.5)
+
+    # Plot both curves
+    ax1.plot(lorenz_all_x, lorenz_all_y, color=COLORS['gray'], linewidth=2.5,
+            label=f'全部用户 (n={n_all})', alpha=0.6)
+    ax1.plot(lorenz_active_x, lorenz_active_y, color=COLORS['primary'], linewidth=3,
+            label=f'活跃用户 (n={n_active})')
+
+    # Gini coefficients
+    gini_all = calculate_gini(jiecao)
+    gini_active = calculate_gini(active_jiecao)
+
+    # Stats box
+    stats_text = f"""基尼系数对比:
+• 全部用户: {gini_all:.3f}
+• 活跃用户: {gini_active:.3f}
+• 差异: {abs(gini_all - gini_active):.3f}"""
+
+    ax1.text(0.05, 0.75, stats_text, transform=ax1.transAxes, fontsize=11,
+            verticalalignment='top',
+            bbox=dict(boxstyle='round,pad=0.5', facecolor='white',
+                      edgecolor=COLORS['primary'], alpha=0.9))
+
+    ax1.set_xlabel('用户累计占比', fontsize=12, fontweight='bold')
+    ax1.set_ylabel('财富累计占比（节操）', fontsize=12, fontweight='bold')
+    ax1.set_title('活跃用户 vs 全部用户\n财富分布洛伦兹曲线对比',
+                  fontsize=14, fontweight='bold')
+    ax1.legend(loc='lower right', fontsize=11, framealpha=0.9)
+    ax1.set_xlim(0, 1)
+    ax1.set_ylim(0, 1)
+    ax1.set_aspect('equal')
+    ax1.xaxis.set_major_formatter(ticker.PercentFormatter(1.0))
+    ax1.yaxis.set_major_formatter(ticker.PercentFormatter(1.0))
+    ax1.grid(True, alpha=0.3)
+
+    # Right plot: Wealth distribution histogram for active users
+    ax2 = axes[1]
+
+    # Filter positive wealth active users
+    positive_active = active_jiecao[active_jiecao > 0]
+
+    if len(positive_active) > 0:
+        log_bins = np.logspace(np.log10(0.1), np.log10(positive_active.max() + 1), 25)
+
+        counts, bins, patches = ax2.hist(positive_active, bins=log_bins,
+                                          color=COLORS['primary'], alpha=0.7,
+                                          edgecolor='white', linewidth=0.5)
+
+        for i, (count, patch) in enumerate(zip(counts, patches)):
+            intensity = i / len(patches)
+            patch.set_facecolor(plt.cm.Blues(0.3 + intensity * 0.6))
+
+        ax2.set_xscale('log')
+        ax2.set_xlabel('节操（对数坐标）', fontsize=12, fontweight='bold')
+        ax2.set_ylabel('活跃用户数量', fontsize=12, fontweight='bold')
+        ax2.set_title('活跃用户财富分布\n（内容数 > 0）',
+                      fontsize=14, fontweight='bold')
+
+        # Stats
+        median_active = np.median(positive_active)
+        mean_active = np.mean(positive_active)
+
+        ax2.axvline(median_active, color=COLORS['accent'], linestyle='-', linewidth=2,
+                    label=f'中位数: {median_active:,.0f}')
+        ax2.axvline(mean_active, color=COLORS['secondary'], linestyle='--', linewidth=2,
+                    label=f'平均值: {mean_active:,.0f}')
+
+        ax2.legend(loc='upper right', fontsize=10)
+
+        # Comparison stats
+        median_all = np.median(jiecao[jiecao > 0]) if np.sum(jiecao > 0) > 0 else 0
+        mean_all = np.mean(jiecao[jiecao > 0]) if np.sum(jiecao > 0) > 0 else 0
+
+        comparison_text = f"""对比全部用户:
+• 活跃用户中位数: {median_active:,.0f}
+• 全部中位数: {median_all:,.0f}
+• 活跃用户更富: {median_active/median_all:.1f}x"""
+
+        ax2.text(0.02, 0.98, comparison_text, transform=ax2.transAxes, fontsize=10,
+                 verticalalignment='top',
+                 bbox=dict(boxstyle='round,pad=0.5', facecolor='#e0f2fe',
+                           edgecolor=COLORS['primary'], alpha=0.9))
+
+    # Main title
+    fig.suptitle('活跃用户财富分析（sstm.moe）\n发帖用户的财富分布特征',
+                 fontsize=18, fontweight='bold', y=1.00)
+
+    # Source annotation
+    fig.text(0.99, 0.01, f'数据来源: 随机抽样 {len(users)} 名用户 | 活跃用户: {len(active_jiecao)} ({len(active_jiecao)/len(users)*100:.1f}%)',
+             ha='right', fontsize=9, color=COLORS['gray'], style='italic')
+
+    plt.tight_layout()
+    plt.savefig('active_users_wealth.png', dpi=150, bbox_inches='tight', facecolor='#f8f9fa')
+    plt.savefig('active_users_wealth.jpg', dpi=150, bbox_inches='tight', facecolor='#f8f9fa')
+    plt.savefig('active_users_wealth.pdf', bbox_inches='tight', facecolor='#f8f9fa')
+    print("Saved: active_users_wealth.png, active_users_wealth.jpg, active_users_wealth.pdf")
+    plt.close()
+
+
 if __name__ == "__main__":
     print("Creating visualizations...")
     print_summary_stats()
     create_lorenz_curve()
     create_wealth_distribution()
     create_population_growth()
-    print("\nDone! Check lorenz_curve.png, wealth_distribution.png, and population_growth.png")
+    create_content_lorenz_curve()
+    create_content_distribution()
+    create_active_users_wealth_analysis()
+    print("\nDone! All visualizations created.")

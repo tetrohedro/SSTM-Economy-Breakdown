@@ -127,6 +127,45 @@
     "top_20_pct_share": 96.72707088772955,
     "bottom_50_pct_share": -0.05130088388899946
   },
+  "content_concentration": {
+    "top_1_user_pct": 12.828300875469,
+    "top_1_pct_share": 31.42755047346793,
+    "top_5_pct_share": 69.26925138467035,
+    "top_10_pct_share": 90.17330712881902,
+    "top_20_pct_share": 99.3925317134179,
+    "bottom_50_pct_share": 0.0
+  },
+  "active_users_wealth": {
+    "count": 131,
+    "percentage": 26.200000000000003,
+    "jiecao_stats": {
+      "name": "节操 (Active Users Only)",
+      "count": 131,
+      "non_zero_count": 123,
+      "non_zero_pct": 93.89312977099237,
+      "sum": 322821.0,
+      "mean": 2464.2824427480914,
+      "median": 603.0,
+      "std_dev": 4569.130328936043,
+      "min": -98.0,
+      "max": 25369.5,
+      "percentile_25": 95.5,
+      "percentile_50": 603.0,
+      "percentile_75": 2600.5,
+      "percentile_90": 6149.0,
+      "percentile_95": 12119.029999999999,
+      "percentile_99": 22171.142,
+      "gini": 0.7315999226381007
+    },
+    "wealth_concentration": {
+      "top_1_user_pct": 7.858689490460657,
+      "top_1_pct_share": 7.858689490460657,
+      "top_5_pct_share": 37.03857245966031,
+      "top_10_pct_share": 57.95843207226296,
+      "top_20_pct_share": 75.38997772759517,
+      "bottom_50_pct_share": 3.861015857084886
+    }
+  },
   "user_segments": {
     "total_users": 500,
     "with_jiecao_positive": 262,

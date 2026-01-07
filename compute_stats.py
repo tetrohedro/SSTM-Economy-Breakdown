@@ -96,6 +96,32 @@ def compute_wealth_concentration(jiecao: list) -> dict:
     }
 
 
+def compute_content_concentration(content_count: list) -> dict:
+    """Compute content concentration metrics (posting activity inequality)."""
+    sorted_content = sorted(content_count, reverse=True)
+    total = sum(content_count)
+    n = len(content_count)
+
+    if total == 0:
+        return {
+            "top_1_user_pct": 0,
+            "top_1_pct_share": 0,
+            "top_5_pct_share": 0,
+            "top_10_pct_share": 0,
+            "top_20_pct_share": 0,
+            "bottom_50_pct_share": 0,
+        }
+
+    return {
+        "top_1_user_pct": sorted_content[0] / total * 100,
+        "top_1_pct_share": sum(sorted_content[:max(1, n//100)]) / total * 100,
+        "top_5_pct_share": sum(sorted_content[:max(1, n//20)]) / total * 100,
+        "top_10_pct_share": sum(sorted_content[:max(1, n//10)]) / total * 100,
+        "top_20_pct_share": sum(sorted_content[:max(1, n//5)]) / total * 100,
+        "bottom_50_pct_share": sum(sorted_content[n//2:]) / total * 100,
+    }
+
+
 def compute_user_segments(users: list) -> dict:
     """Compute user segment breakdown."""
     jiecao = [u['jiecao'] for u in users]
@@ -145,6 +171,27 @@ def get_negative_jiecao_users(users: list) -> list:
     ]
 
 
+def compute_active_users_stats(users: list) -> dict:
+    """Compute wealth statistics for active users only (content_count > 0)."""
+    active_users = [u for u in users if u['content_count'] > 0]
+
+    if not active_users:
+        return {
+            "count": 0,
+            "jiecao_stats": {},
+            "wealth_concentration": {},
+        }
+
+    active_jiecao = [u['jiecao'] for u in active_users]
+
+    return {
+        "count": len(active_users),
+        "percentage": len(active_users) / len(users) * 100,
+        "jiecao_stats": compute_field_stats("节操 (Active Users Only)", active_jiecao),
+        "wealth_concentration": compute_wealth_concentration(active_jiecao),
+    }
+
+
 def compute_all_stats(data: dict) -> dict:
     """Compute all statistics and return as a dictionary."""
     users = data['users']
@@ -167,6 +214,7 @@ def compute_all_stats(data: dict) -> dict:
 
     # Compute additional insights
     jiecao = [u['jiecao'] for u in users]
+    content_count = [u['content_count'] for u in users]
 
     return {
         "metadata": {
@@ -175,6 +223,8 @@ def compute_all_stats(data: dict) -> dict:
         },
         "field_stats": field_stats,
         "wealth_concentration": compute_wealth_concentration(jiecao),
+        "content_concentration": compute_content_concentration(content_count),
+        "active_users_wealth": compute_active_users_stats(users),
         "user_segments": compute_user_segments(users),
         "top_users": {
             "by_jiecao": get_top_users(users, 'jiecao', 5),
@@ -192,8 +242,7 @@ def print_all_stats(all_stats: dict):
     for key, stats in all_stats['field_stats'].items():
         print_field_stats(stats)
 
-    # Print wealth concentration
-    wc = all_stats['wealth_concentration']
+    # Print key insights
     print(f"\n{'='*60}")
     print("KEY INSIGHTS")
     print(f"{'='*60}")
@@ -203,12 +252,38 @@ def print_all_stats(all_stats: dict):
     print(f"  Users with jiecao > 0: {segments['with_jiecao_positive']} ({segments['with_jiecao_positive']/n*100:.1f}%)")
     print(f"  Users with content > 0: {segments['with_content']} ({segments['with_content']/n*100:.1f}%)")
 
-    print(f"\n  Wealth Concentration:")
+    # Print wealth concentration
+    wc = all_stats['wealth_concentration']
+    print(f"\n  Wealth Concentration (节操):")
     print(f"    Top 1 user holds: {wc['top_1_user_pct']:.1f}% of total jiecao")
+    print(f"    Top 1% hold: {wc['top_1_pct_share']:.1f}% of total jiecao")
     print(f"    Top 5% hold: {wc['top_5_pct_share']:.1f}% of total jiecao")
     print(f"    Top 10% hold: {wc['top_10_pct_share']:.1f}% of total jiecao")
     print(f"    Top 20% hold: {wc['top_20_pct_share']:.1f}% of total jiecao")
     print(f"    Bottom 50% hold: {wc['bottom_50_pct_share']:.1f}% of total jiecao")
+
+    # Print content concentration
+    cc = all_stats['content_concentration']
+    print(f"\n  Content Concentration (内容数):")
+    print(f"    Top 1 user contributes: {cc['top_1_user_pct']:.1f}% of total content")
+    print(f"    Top 1% contribute: {cc['top_1_pct_share']:.1f}% of total content")
+    print(f"    Top 5% contribute: {cc['top_5_pct_share']:.1f}% of total content")
+    print(f"    Top 10% contribute: {cc['top_10_pct_share']:.1f}% of total content")
+    print(f"    Top 20% contribute: {cc['top_20_pct_share']:.1f}% of total content")
+    print(f"    Bottom 50% contribute: {cc['bottom_50_pct_share']:.1f}% of total content")
+
+    # Print active users wealth
+    au = all_stats['active_users_wealth']
+    print(f"\n  Active Users Wealth (content > 0):")
+    print(f"    Active users: {au['count']} ({au['percentage']:.1f}%)")
+    if au['jiecao_stats']:
+        print(f"    Mean 节操: {au['jiecao_stats']['mean']:,.2f}")
+        print(f"    Median 节操: {au['jiecao_stats']['median']:,.2f}")
+        print(f"    Gini: {au['jiecao_stats']['gini']:.3f}")
+        auw = au['wealth_concentration']
+        print(f"    Top 1% hold: {auw['top_1_pct_share']:.1f}% of active users' wealth")
+        print(f"    Top 5% hold: {auw['top_5_pct_share']:.1f}% of active users' wealth")
+        print(f"    Top 10% hold: {auw['top_10_pct_share']:.1f}% of active users' wealth")
 
     # Top users
     print(f"\n  Top 5 Richest Users:")
